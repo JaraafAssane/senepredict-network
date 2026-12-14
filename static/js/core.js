@@ -1,0 +1,30 @@
+/* SenePredict – noyau : utilitaires, API, composants communs */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KPI={rsrp:['RSRP','dBm'],snr:['SNR','dB'],dl:['Download','Mbps'],ul:['Upload','Mbps']};
+const COL=['#3FA66B','#9CC653','#E8A93A','#D14B45'],LAB=['Excellent','Bon','Moyen','Faible'],OPC=['#0F3B57','#1A9E9A','#4F46B8','#E58A2E'];
+const VIG=['#3FA66B','#E6C33A','#E58A2E','#D14B45'],VIGL=['Bonne stabilité','Dégradation possible','Dégradation importante','Qualité insuffisante'];
+const DG={'Limite de couverture':'r','Interférences probables':'o','Mobilité instable':'p','Qualité satisfaisante':'g','Données insuffisantes':'n'},ST={'validé':'g','partiel':'o','ne bat pas la baseline':'r','indisponible':'n','Disponible':'g','Partiel':'o','Absent':'n'};
+const ICON={dash:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+ carte:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>',live:'<circle cx="12" cy="12" r="2"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.5 4.5a10.6 10.6 0 0 0 0 15M19.5 4.5a10.6 10.6 0 0 1 0 15"/>',
+ ia:'<path d="M3 17l5-6 4 3 5-8"/><path d="M17 6h4v4"/><path d="M3 21h18"/>',anom:'<path d="M12 3 2 20h20L12 3z"/><path d="M12 10v5M12 18v.5"/>',ops:'<path d="M12 3v18M5 7h14"/><path d="M5 7l-3 7a3 3 0 0 0 6 0L5 7zM19 7l-3 7a3 3 0 0 0 6 0l-3-7z"/>',
+ evo:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',dec:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>',rap:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+ qual:'<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',imp:'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',admin:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>'};
+const MENU=[['Vue d’ensemble',[['dash','Tableau de bord']]],['Observer',[['carte','Carte'],['live','Temps réel (rejeu)']]],['Anticiper',[['ia','Prévisions et vigilance']]],['Comprendre',[['anom','Anomalies'],['ops','Opérateurs'],['evo','Évolution']]],['Décider',[['dec','Priorités d’intervention']]],['Rapports',[['rap','Rapports et exports']]],['Données',[['qual','Qualité et maturité'],['imp','Import']]]];
+if(window.Chart){Chart.defaults.font.family='"Instrument Sans",system-ui,sans-serif';Chart.defaults.color='#5E7482';Chart.defaults.borderColor='#E3EBF0';Chart.defaults.plugins.legend.labels.usePointStyle=true;Chart.defaults.plugins.legend.labels.boxWidth=8}
+let ME,TH,RP={proba_possible:.25,proba_importante:.5},F={operateurs:[],jours:[]},FS={op:'',s:'',e:''},CH=[],DCH=[],map=null,kpi='rsrp',page='dash',DK='zone',FOCUS=null,LIVE=null,POLL=null;
+async function api(p,o={}){const r=await fetch('/api/'+p,{credentials:'same-origin',...o});if(r.status==401&&p!='login'){showLogin();throw new Error('auth')}const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.detail||'Erreur '+r.status);return j}
+const f=(v,d=1)=>v==null?'—':Number(v).toFixed(d),pc=v=>v==null?'—':(v*100).toFixed(0)+' %',N=v=>v==null?'—':Number(v).toLocaleString('fr'),bd=(t,c)=>`<span class="bd ${c||'n'}">${esc(t)}</span>`,help=t=>`<p class="help">${t}</p>`;
+const cls=(k,v)=>{const t=TH[k];return v>=t[0]?0:v>=t[1]?1:v>=t[2]?2:3},fk=(k,o,i)=>`data-k="${esc(k)}" data-o="${esc(o)}" data-i="${esc(i)}" onclick="openFiche(this.dataset.k,this.dataset.o,this.dataset.i)"`;
+const vg=l=>`<span class="vg v${l}"><i></i>${VIGL[l]}</span>`,vscale=l=>`<div class="vscale">${VIGL.map((t,i)=>`<div class="seg v${i} ${i===l?'on':''}"><b></b><span>${t}</span></div>`).join('')}</div>`;
+const empty=(t,d,btn='')=>`<div class="box empty"><b>${t}</b>${d}${btn?'<div style="margin-top:14px">'+btn+'</div>':''}</div>`;
+function showLogin(){$('#app').hidden=true;$('#login').hidden=false}
+function filt(k){const o=F.operateurs||[];return `<div class="bar"><select id="fop"><option value="">Tous les opérateurs</option>${o.map(x=>`<option ${x==FS.op?'selected':''}>${esc(x)}</option>`).join('')}</select><label>Du <input type="date" id="fs" value="${FS.s}" min="${F.debut||''}" max="${F.fin||''}"></label><label>au <input type="date" id="fe" value="${FS.e}" min="${F.debut||''}" max="${F.fin||''}"></label>${k?`<select id="fk">${Object.entries(KPI).map(([a,v])=>`<option value="${a}" ${a==kpi?'selected':''}>${v[0]} (${v[1]})</option>`).join('')}</select>`:''}<button onclick="refresh()">Appliquer</button><button class="sec" onclick="FS={op:'',s:'',e:''};go(page)">Réinitialiser</button></div>`}
+function readF(){FS={op:$('#fop')?.value||'',s:$('#fs')?.value||'',e:$('#fe')?.value||''};if($('#fk'))kpi=$('#fk').value}
+function qs(x={},noop){const p=new URLSearchParams();if(FS.op&&!noop)p.set('operator',FS.op);if(FS.s)p.set('start',FS.s);if(FS.e)p.set('end',FS.e);Object.entries(x).forEach(([k,v])=>p.set(k,v));return p.toString()}
+function refresh(){readF();go(page)}
+function mk(sel,cfg){const c=new Chart($(sel),cfg);CH.push(c);return c}
+function stopLive(){if(LIVE){LIVE.es&&LIVE.es.close();LIVE.map&&LIVE.map.remove();LIVE=null}if(POLL){clearInterval(POLL);POLL=null}}
+function go(k){stopLive();page=k;$$('.rail a.nav').forEach(a=>a.classList.toggle('on',a.dataset.k==k));CH.forEach(c=>c.destroy());CH=[];if(map){map.remove();map=null}closeDr();
+ $('#p').innerHTML='<p class="note">Chargement…</p>';({dash,carte,live,ia,anom,ops,evo,dec,rap,qual,imp,admin})[k]().catch(e=>{if(e.message!='auth')$('#p').innerHTML='<p class="err">'+esc(e.message)+'</p>'});window.scrollTo(0,0)}
+const welcome=()=>empty('Pour commencer','Importez un fichier CSV ou Excel de mesures : tous les indicateurs, la carte et les prévisions sont calculés sur vos données, jamais simulés.','<button onclick="go(\'imp\')">Aller à l’import</button>');
+function locate(la,lo,label){FOCUS={lat:la,lon:lo,label};go('carte')}
