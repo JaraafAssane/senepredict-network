@@ -2,7 +2,7 @@
 
 *Anticipate to connect.* An open research prototype that audits, diagnoses and forecasts mobile network quality from field measurements.
 
-**Project website:** [SHOWCASE_LINK]
+**Project website:** [https://sene-predict-network.vercel.app/]
 
 ## Quick start
 
