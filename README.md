@@ -31,7 +31,7 @@ No real measurement data or trained model is included. Comments, interface and t
 
 
 
-# SenePredict Platform — prototype v0.3
+# SenePredict Platform — prototype v0.1
 
 *Anticiper pour connecter.* Plateforme d'analyse, de diagnostic et d'aide à la décision pour la qualité des réseaux mobiles, à partir de **Drive Tests** (Dakar–Thiès).
 Tout est calculé sur les données importées. Aucune prédiction ni valeur n'est simulée, aucune connexion opérateur n'existe.
@@ -45,7 +45,7 @@ uvicorn app.main:app --port 8000                       # puis ouvrir http://loca
 ```
 Sans mot de passe défini, un mot de passe administrateur est généré et affiché **une seule fois** au premier démarrage. L'interface charge Leaflet, Chart.js, la police et les fonds de carte OpenStreetMap depuis Internet.
 
-## Nouveautés v0.3
+## Nouveautés v0.1
 - **Architecture en couches** (voir `docs/ARCHITECTURE.md`) et nouveau design « météo du réseau ».
 - **Temps réel simulé** : page « Temps réel (rejeu) » qui rejoue vos mesures réelles seconde par seconde et prévoit en continu (cône d'incertitude, vigilance, alertes, précision en direct).
 - **Prévisions** de RSRP et SNR à six horizons (1 à 30 s), trois algorithmes comparés, horizon validé par les données.
