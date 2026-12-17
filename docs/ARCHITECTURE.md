@@ -1,4 +1,12 @@
-# Architecture – SenePredict Platform v0.3
+# Architecture – SenePredict Platform v0.1
+
+```mermaid
+flowchart LR
+  A[18 raw Drive Test sessions] --> B[Merge, clean, impute]
+  B --> C[Feature engineering]
+  C --> D[Final dataset]
+  D --> E[Platform: import, analysis, forecasting]
+```
 
 Architecture en couches : chaque couche ne dépend que des couches inférieures.
 

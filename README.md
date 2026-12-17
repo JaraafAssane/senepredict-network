@@ -4,6 +4,13 @@
 
 **Project website:** [https://sene-predict-network.vercel.app/]
 
+
+## Data pipeline
+
+The platform starts from a cleaned dataset. The work before that point (merging 18 Drive Test sessions, cleaning, imputation, feature engineering, model study) is documented in [`docs/DATA_PIPELINE.md`](docs/DATA_PIPELINE.md), with the notebooks in [`notebooks/`](notebooks/) (published without outputs).
+
+
+
 ## Quick start
 
 ```bash
